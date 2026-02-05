@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Valentine</title>
+
+    <style>
+      :root {
+        --bg1: #040506;
+        --bg2: #0b0e12;
+        --panel: rgba(15, 18, 22, 0.86);
+        --line: rgba(255, 255, 255, 0.1);
+        --ink: #e7eaf0;
+        --muted: #a3a9b7;
+        --red: #ef4444;
+        --red2: #f97316;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, var(--bg1), var(--bg2));
+        color: var(--ink);
+        font-family: system-ui, sans-serif;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 460px; /* 🔥 makes layout feel portrait */
+        padding: 16px;
+      }
+
+      .card {
+        width: 100%;
+        border-radius: 18px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: 0 30px 120px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+
+      /* HEADER */
+      .header {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 900;
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      /* 📸 PORTRAIT PHOTO */
+      .photoWrap {
+        width: 100%;
+        aspect-ratio: 4 / 5; /* 🔥 portrait shape */
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+      .photoWrap img {
+        height: 100%;
+        width: auto;
+        object-fit: contain;
+      }
+
+      /* TEXT */
+      .titleRow {
+        padding: 14px 16px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(22px, 3.5vw, 30px);
+      }
+
+      .sub {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* BUTTON AREA */
+      .stage {
+        padding: 16px;
+        position: relative;
+        height: 80px;
+      }
+
+      button {
+        padding: 14px 18px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 950;
+        cursor: pointer;
+        position: absolute;
+        user-select: none;
+      }
+
+      #yesBtn {
+        left: 16px;
+        background: linear-gradient(135deg, var(--red), var(--red2));
+      }
+
+      #noBtn {
+        right: 16px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transform-origin: center;
+      }
+
+      /* BOTTOM RIGHT TEXT */
+      .footerHint {
+        text-align: right;
+        padding: 0 16px 16px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.55);
+      }
+
+      /* DOG POPUP */
+      #dogPop {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.72);
+        flex-direction: column;
+        gap: 18px;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.2s;
+      }
+      #dogPop.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #dogPop img {
+        width: min(70vw, 360px);
+        transform: scale(0);
+        transition: 0.3s;
+      }
+      #dogPop.show img {
+        transform: scale(1);
+      }
+      #dogText {
+        color: white;
+        font-size: clamp(18px, 3vw, 26px);
+        font-weight: 900;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="header">HEY SEXY</div>
+
+        <div class="photoWrap">
+          <img src="us.jpg" alt="Us" />
+        </div>
+
+        <div class="titleRow">
+          <h1 id="mainQ">Will you be my Valentine?</h1>
+          <p class="sub" id="sub">Only one correct answer.</p>
+        </div>
+
+        <div class="stage">
+          <button id="yesBtn">YES 😍</button>
+          <button id="noBtn">NO 🙄</button>
+        </div>
+
+        <div class="footerHint">Click no if you want to</div>
+      </div>
+    </div>
+
+    <div id="dogPop">
+      <img src="dog.jpg" />
+      <div id="dogText">now come get licked 👅</div>
+    </div>
+
+    <script>
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const mainQ = document.getElementById("mainQ");
+      const sub = document.getElementById("sub");
+      const dogPop = document.getElementById("dogPop");
+
+      yesBtn.onclick = () => {
+        mainQ.textContent = "you had no choice but to pick yes 😌";
+        sub.textContent = "Correct.";
+        dogPop.classList.add("show");
+      };
+
+      let shrinkLevel = 1;
+      let lastMove = 0;
+
+      function teleportOnce() {
+        const rect = noBtn.getBoundingClientRect();
+        const btnW = rect.width;
+        const btnH = rect.height;
+        const pad = 12;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const x = pad + Math.random() * (vw - btnW - pad * 2);
+        const y = 70 + Math.random() * (vh - btnH - 100);
+        noBtn.style.position = "fixed";
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+      }
+
+      function doubleTeleport() {
+        const now = performance.now();
+        if (now - lastMove < 14) return;
+        lastMove = now;
+        shrinkLevel *= 0.8;
+        if (shrinkLevel < 0.22) shrinkLevel = 0.22;
+        noBtn.style.transform = `scale(${shrinkLevel})`;
+        teleportOnce();
+        setTimeout(teleportOnce, 28);
+      }
+
+      noBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        doubleTeleport();
+      });
+      noBtn.addEventListener("pointerenter", doubleTeleport);
+      noBtn.addEventListener("pointermove", doubleTeleport);
+      noBtn.addEventListener(
+        "touchstart",
+        (e) => {
+          e.preventDefault();
+          doubleTeleport();
+        },
+        { passive: false },
+      );
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        doubleTeleport();
+      });
+    </script>
+  </body>
+</html>
